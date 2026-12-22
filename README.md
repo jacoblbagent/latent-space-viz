@@ -54,19 +54,17 @@ The metrics panel reports, per layer:
 - **Variance on the three axes** (PCA view) — how much of that layer's variance the plotted axes capture.
 - **Gap inflation** — how much wider the gaps read in this view than in the full space. Below 1.00× means the view is collapsing domains onto each other, which is exactly what the linear projection does (0.40× at layer 22).
 
-The bar strip under those numbers is the full-space separation for all 25 layers;
-click any bar to jump to that depth.
+The line chart under those numbers is separation for all 25 layers, in the full
+space and in both 3D layouts; click any point to jump to that depth.
 
-## The field guide
+## The visual guide
 
-The left column carries a tiered guide, not just a title: four tiers (fundamentals,
-how it is built, reading the numbers, limits) holding seven collapsible sections.
-Each section states what the thing is and what it costs — a hidden state, the point
-colour, the layer slider's four regimes, PCA versus UMAP, the four readouts, the
-scale toggles and the generation path, and the four things the picture cannot tell
-you. It quotes the real counts, read from `data/latent.json`, and
-scrolls independently between the header and the controls. It hides below 620px of
-viewport height and under 1000px of width, where the canvas needs the room.
+The left column is diagrams, not prose: a six-step flow (sentence → tokens →
+embedding → 24 layers → project → dot, each step clickable for one line), four
+clickable depth regimes with their measured full-space separation, and side-by-side
+PCA-vs-UMAP sketches that switch the layout. The right rail is numbers only, plus a
+separation-by-depth line chart (full space, PCA, UMAP) whose points jump layers.
+The 3D viewer, data, and metrics are unchanged.
 
 ## Things worth looking at
 
@@ -111,7 +109,7 @@ scripts/project.py        hidden states -> 3D + metrics -> data/latent.json
 scripts/fetch_fonts.py    self-hosts the two typefaces
 scripts/layout_tune.py    picks the UMAP spacing by measuring gap inflation vs separation
 scripts/layout_spacing.py how wide the gaps are, in the full space and in 3D
-index.html                the viewer (three.js r160, no build step), field guide included
+index.html                the viewer (three.js r160, no build step), visual guide included
 three.min.js              local three.js
 fonts.css, fonts/         Instrument Sans + IBM Plex Mono, latin subset
 assets/favicon.svg        the hub's favicon

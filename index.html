@@ -8,142 +8,128 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
   :root{
-    --bg:#171410;
-    --surface:#1f1c17;
-    --surface-2:#262219;
-    --line:#39332a;
-    --ink:#ece6dc;
-    --ink-2:#b3aa9c;
-    --ink-3:#8c8477;
-    --accent:#dda45f;
-    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-    --sans:"Instrument Sans",system-ui,sans-serif;
-    --r-sm:4px; --r-md:10px;
-    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
+    --bg:#171410; --surface:#1f1c17; --surface-2:#262219; --line:#39332a;
+    --ink:#ece6dc; --ink-2:#b3aa9c; --ink-3:#8c8477; --accent:#dda45f;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sans:"Instrument Sans",system-ui,sans-serif;
+    --r-sm:4px; --r-md:10px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{background:var(--bg); color:var(--ink); font:400 14px/1.5 var(--sans); overflow:hidden; -webkit-font-smoothing:antialiased; touch-action:manipulation}
-  ::selection{background:var(--accent); color:#1a1611}
-  :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-  canvas{display:block}
-  #scene{position:fixed; inset:0; z-index:0}
-  .pane{position:fixed; z-index:3; background:color-mix(in srgb, var(--surface) 90%, transparent); border:1px solid var(--line); border-radius:var(--r-md)}
-  .pane h2{margin:0 0 var(--s3); font-size:12px; font-weight:500; color:var(--ink-3)}
-
-  #head{padding:var(--s4)}
-  #head h1{margin:0; font-size:25px; font-weight:600; letter-spacing:-.03em}
-  #head .model{margin:var(--s1) 0 0; font-size:13px; line-height:1.45; color:var(--ink-2)}
-  #head .model b{font-weight:500; color:var(--ink)}
-
+  *{box-sizing:border-box} html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+  ::selection{background:var(--accent);color:#1a1611}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  canvas{display:block} #scene{position:fixed;inset:0;z-index:0}
+  .pane{position:fixed;z-index:3;background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--line);border-radius:var(--r-md)}
+  .pane h2{margin:0 0 var(--s2);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .lrail{position:fixed;top:var(--s5);left:var(--s5);bottom:148px;width:308px;display:flex;flex-direction:column;gap:var(--s2);z-index:3;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-right:2px}
+  #layerctl{position:fixed;left:var(--s5);bottom:var(--s5);width:308px;z-index:3}
+  .rail{position:fixed;top:var(--s5);right:var(--s5);bottom:var(--s5);width:308px;display:flex;flex-direction:column;gap:var(--s3);z-index:3}
+  #head,#flow,#depth,#layout,#traj,#metrics,#legend{position:static}
+  #head{padding:var(--s3) var(--s4)}
+  #head h1{margin:0;font-size:23px;font-weight:600;letter-spacing:-.03em}
+  #head .model{margin:var(--s1) 0 0;font-size:12.5px;color:var(--ink-2);font-family:var(--mono)}
+  /* --- flow pipeline --- */
+  #flow{padding:8px var(--s4);flex:0 0 auto}
+  .stage{display:flex;align-items:center;gap:var(--s3);width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:var(--r-sm);padding:2px 8px;cursor:pointer;color:var(--ink)}
+  .stage:hover{background:var(--surface-2)}
+  .stage.active{border-color:var(--accent);background:var(--surface-2)}
+  .stage .n{flex:0 0 auto;width:20px;height:20px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font:500 11px/1 var(--mono);color:var(--ink-2)}
+  .stage.active .n{background:var(--accent);border-color:var(--accent);color:#1a1611}
+  .stage .viz{flex:1 1 auto;min-width:0}
+  .stage .lab{font-size:13px;font-weight:500}
+  .stage .sub{font-size:11px;color:var(--ink-3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arrow{padding-left:32px;color:var(--ink-3);font-size:12px;line-height:1}
+  .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+  .chips span{border:1px solid var(--line);border-radius:var(--r-sm);padding:1px 6px;font:400 11px/1.5 var(--mono);color:var(--ink-2)}
+  .bars{display:flex;gap:2px;align-items:flex-end;height:10px;margin-top:2px}
+  .bars i{flex:1;background:var(--ink-3);border-radius:1px 1px 0 0}
+  .stack{display:flex;gap:2px;margin-top:2px}
+  .stack i{flex:1;height:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:2px}
+  .stack i:first-child{border-color:var(--accent)}
+  .funnel{font:400 11px/1 var(--mono);color:var(--ink-2);margin-top:2px}
+  .dotsviz{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .dotsviz i{width:7px;height:7px;border-radius:50%}
+  #stageDetail{margin:var(--s2) 0 0;padding-top:var(--s2);border-top:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--ink-2);min-height:34px}
+  #stageDetail b{font-weight:500;color:var(--ink)}
+  .limits{margin:var(--s2) 0 0;font:400 10.5px/1.5 var(--mono);color:var(--ink-3)}
+  /* --- depth regimes --- */
+  #depth{padding:8px var(--s4)}
+  .regime{display:flex;align-items:center;gap:var(--s3);width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:var(--r-sm);padding:5px 10px;cursor:pointer;color:var(--ink);margin-bottom:3px}
+  .regime:last-of-type{margin-bottom:0}
+  .regime:hover{background:var(--surface-2)}
+  .regime.active{border-color:var(--accent)}
+  .regime .rg{flex:0 0 auto;font:500 12px/1 var(--mono)}
+  .regime .nm{flex:1 1 auto;font-size:12.5px;color:var(--ink-2)}
+  .regime.active .nm{color:var(--ink)}
+  .regime .pu{flex:0 0 auto;font:500 13px/1 var(--mono)}
+  .regime .bar{flex:0 0 44px;height:2px;background:var(--line)}
+  .regime .bar i{display:block;height:100%;background:var(--accent);transform-origin:left}
+  /* --- layout comparison --- */
+  #layout{padding:8px var(--s4)}
+  .layouts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+  .lcard{background:none;border:1px solid var(--line);border-radius:var(--r-sm);padding:6px;cursor:pointer;color:var(--ink);text-align:left}
+  .lcard:hover{background:var(--surface-2)}
+  .lcard.active{border-color:var(--accent)}
+  .lcard svg{display:block;width:100%;height:32px}
+  .lcard .nm{font-size:12.5px;font-weight:500;margin-top:6px}
+  .lcard .cap{font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+  /* --- controls --- */
   #layerctl{padding:var(--s3) var(--s4) var(--s4)}
-  .ctl-top{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:var(--s1)}
-  .ctl-top .lab{font-size:12px; color:var(--ink-3)}
-  #layerNum{font-family:var(--mono); font-size:16px; font-variant-numeric:tabular-nums}
-  input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:20px; background:none; margin:0}
-  input[type=range]::-webkit-slider-runnable-track{height:2px; background:var(--line)}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:14px; height:14px; margin-top:-6px; border-radius:50%; background:var(--ink); border:none; cursor:grab}
-  input[type=range]::-moz-range-track{height:2px; background:var(--line)}
+  .ctl-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:var(--s1)}
+  .ctl-top .lab{font-size:12px;color:var(--ink-3)}
+  #layerNum{font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:none;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:50%;background:var(--ink);border:none;cursor:grab}
+  input[type=range]::-moz-range-track{height:2px;background:var(--line)}
   input[type=range]::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:var(--ink)}
-  .iconbtn{flex:0 0 auto; display:grid; place-items:center; width:32px; height:32px; background:none; border:1px solid var(--line); border-radius:var(--r-sm); color:var(--ink); cursor:pointer; padding:0}
-  .iconbtn:hover{opacity:.8}
-  .iconbtn[aria-pressed=true]{border-color:var(--accent); color:var(--accent)}
-  .seg{display:flex; border:1px solid var(--line); border-radius:var(--r-sm); overflow:hidden}
-  .seg button{background:none; border:none; color:var(--ink-2); font:500 11px/1 var(--sans); padding:9px 10px; cursor:pointer; white-space:nowrap}
-  .seg button + button{border-left:1px solid var(--line)}
-  .seg button[aria-pressed=true]{color:var(--ink); background:var(--surface-2)}
+  .iconbtn{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;background:none;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink);cursor:pointer;padding:0}
+  .iconbtn:hover{opacity:.8} .iconbtn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
+  .seg button{background:none;border:none;color:var(--ink-2);font:500 11px/1 var(--sans);padding:9px 10px;cursor:pointer;white-space:nowrap}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed=true]{color:var(--ink);background:var(--surface-2)}
   .seg button:hover:not([aria-pressed=true]){opacity:.8}
-  .ctl-foot{display:flex; align-items:center; justify-content:space-between; gap:var(--s3); margin-top:var(--s3)}
-  .ctl-foot + .ctl-foot{margin-top:var(--s2)}
-
-  /* Left column: header, field guide, controls — one stack, mirroring the right
-     rail, so the guide takes whatever height the viewport leaves between the two
-     fixed cards instead of floating over the canvas with its own anchor. */
-  .lrail{position:fixed; top:var(--s5); left:var(--s5); bottom:var(--s5); width:352px; display:flex; flex-direction:column; gap:var(--s3); z-index:3}
-  #head,#docs,#layerctl,#traj{position:static; flex:0 0 auto}
-  #docs{padding:var(--s4) var(--s4) var(--s2); flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain}
-  #docs h2{margin-bottom:var(--s2)}
-  #docs .lede{margin:0; font-size:12.5px; line-height:1.5; color:var(--ink-2)}
-  .tier{margin:var(--s4) 0 var(--s1); font:500 10px/1 var(--mono); letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3)}
-  details.doc{border-top:1px solid var(--line)}
-  details.doc:last-of-type{border-bottom:1px solid var(--line)}
-  summary{display:flex; align-items:baseline; gap:var(--s2); padding:8px 0; cursor:pointer; list-style:none; font-size:13px; line-height:1.35; color:var(--ink)}
-  summary::-webkit-details-marker{display:none}
-  summary:hover .t{color:var(--accent)}
-  summary .n{flex:0 0 auto; min-width:13px; font:500 10.5px/1.4 var(--mono); color:var(--ink-3)}
-  summary .chev{flex:0 0 auto; margin-left:auto; padding-left:var(--s2); color:var(--ink-3); font-size:12px; line-height:1; transition:transform .15s ease-out}
-  details[open]>summary .chev{transform:rotate(90deg)}
-  .doc .body{padding:0 var(--s2) var(--s3) 21px; font-size:12.5px; line-height:1.55; color:var(--ink-2)}
-  .doc .body p{margin:0 0 var(--s2)}
-  .doc .body p:last-child,.doc .body dl:last-child,.doc .body ul:last-child{margin-bottom:0}
-  .doc .body b,.doc .body strong{font-weight:500; color:var(--ink)}
-  .doc .body .k{font-family:var(--mono); font-size:11.5px; color:var(--ink)}
-  .doc .body ul{margin:0 0 var(--s2); padding-left:14px}
-  .doc .body li{margin-bottom:5px}
-  .kv{display:grid; grid-template-columns:auto 1fr; gap:5px var(--s3); margin:0 0 var(--s2)}
-  .kv dt{font:500 10.5px/1.6 var(--mono); color:var(--ink); white-space:nowrap}
-  .kv dd{margin:0}
-  details.doc details{border-top:1px solid var(--line); margin-top:var(--s3)}
-  details.doc details summary{font-size:12px; color:var(--ink-2); padding:6px 0}
-  details.doc details .body{padding-left:0}
-  #docs{scrollbar-width:thin; scrollbar-color:var(--line) transparent}
-  #docs::-webkit-scrollbar{width:8px}
-  #docs::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
-  #docs::-webkit-scrollbar-track{background:none}
-
-  /* One right-hand rail, stacked: the readout sizes to its content and the legend
-     takes what is left and scrolls. Two independently anchored panels collided as
-     soon as the readout grew a row. */
-  .rail{position:fixed; top:var(--s5); right:var(--s5); bottom:var(--s5); width:308px; display:flex; flex-direction:column; gap:var(--s3); z-index:3}
-  #metrics, #legend{position:static}
-  #metrics{padding:var(--s4)}
-  .metric{display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:2px var(--s3); margin-bottom:var(--s4)}
+  .ctl-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s3)}
+  .ctl-foot+.ctl-foot{margin-top:var(--s2)}
+  /* --- metrics --- */
+  #metrics{padding:var(--s4);flex:0 0 auto}
+  .metric{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px var(--s3);margin-bottom:var(--s4)}
   .metric:last-child{margin-bottom:0}
-  .metric .n{font-family:var(--mono); font-size:15px; font-variant-numeric:tabular-nums}
-  .metric .d{grid-column:1/3; font-size:11px; line-height:1.4; color:var(--ink-3)}
-  .metric .d b{font-weight:500; color:var(--ink-2); font-family:var(--mono)}
-  .bar{grid-column:1/3; height:2px; background:var(--line); margin-top:2px}
-  .bar i{display:block; height:100%; background:var(--accent); transform-origin:left center; transform:scaleX(0)}
-  .strip{display:flex; align-items:flex-end; gap:1px; height:58px; margin:var(--s2) 0 var(--s1); border-bottom:1px solid var(--line)}
-  .strip button{flex:1 1 auto; padding:0; border:none; background:var(--line); cursor:pointer; min-width:0}
-  .strip button:hover{background:var(--ink-3)}
-  .strip button[aria-current=true]{background:var(--accent)}
-  .strip-lab{display:flex; justify-content:space-between; gap:var(--s2); font-size:11px; color:var(--ink-3)}
-  .strip-lab b{font-weight:500; color:var(--ink-2); font-family:var(--mono)}
-
-  #legend{padding:var(--s4); flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain}
-  .legend-item{display:flex; align-items:center; gap:var(--s2); width:100%; background:none; border:none; color:inherit; cursor:pointer; text-align:left; padding:4px 0; font:400 13px/1.3 var(--sans)}
-  .legend-item:hover{opacity:.8}
-  .legend-item[aria-pressed=true]{color:var(--accent)}
-  .dot{flex:0 0 auto; width:8px; height:8px; border-radius:50%}
+  .metric .n{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+  .metric .d{grid-column:1/3;font-size:11px;line-height:1.4;color:var(--ink-3)}
+  .metric .d b{font-weight:500;color:var(--ink-2);font-family:var(--mono)}
+  .bar{grid-column:1/3;height:2px;background:var(--line);margin-top:2px}
+  .bar i{display:block;height:100%;background:var(--accent);transform-origin:left center;transform:scaleX(0)}
+  #chart{margin-top:var(--s2);border-bottom:1px solid var(--line)}
+  #chart svg{display:block;width:100%;height:64px}
+  #chart .pt{cursor:pointer} #chart .pt:hover{stroke:var(--ink)}
+  .chart-lab{display:flex;justify-content:space-between;gap:var(--s2);font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+  .chart-lab b{font-weight:500;color:var(--ink-2)}
+  /* --- legend / traj / misc --- */
+  #legend{padding:var(--s4);flex:1 1 auto;min-height:0;overflow-y:auto}
+  .legend-item{display:flex;align-items:center;gap:var(--s2);width:100%;background:none;border:none;color:inherit;cursor:pointer;text-align:left;padding:4px 0;font:400 13px/1.3 var(--sans)}
+  .legend-item:hover{opacity:.8} .legend-item[aria-pressed=true]{color:var(--accent)}
+  .dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%}
   .legend-item .name{flex:1 1 auto}
-  .legend-item .count{font-family:var(--mono); font-size:11px; color:var(--ink-3); background:var(--surface-2); border-radius:var(--r-sm); padding:2px 5px}
-
-  #traj{padding:var(--s4); display:none}
+  .legend-item .count{font-family:var(--mono);font-size:11px;color:var(--ink-3);background:var(--surface-2);border-radius:var(--r-sm);padding:2px 5px}
+  #traj{padding:var(--s4);display:none}
   #traj.on{display:block}
-  #traj .prompt{font-size:12px; color:var(--ink-3); margin:0 0 var(--s1)}
-  #traj .out{font-size:13px; line-height:1.45; margin:0}
-  #traj .foot{margin:var(--s2) 0 0; font:400 11px/1.4 var(--mono); color:var(--ink-3)}
-
-  #tip{position:fixed; z-index:5; pointer-events:none; max-width:300px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3); font-size:12px; line-height:1.4; opacity:0; transform:translateY(2px); transition:opacity .12s ease-out, transform .12s ease-out}
-  #tip.on{opacity:1; transform:none}
-  #tip .y{display:flex; align-items:center; gap:6px; margin-top:4px; color:var(--ink-3); font-size:11px}
-  #tip .dim{color:var(--ink-3); margin-top:4px; font-family:var(--mono); font-size:10.5px}
-
-  #notice{position:fixed; inset:auto 0 0 0; z-index:6; display:none; background:#3a1d16; border-top:1px solid #7a3d2c; color:#f3ddd4; padding:var(--s3) var(--s5); font:400 12px/1.4 var(--mono)}
-  #loading{position:fixed; inset:0; z-index:2; display:grid; place-items:center; color:var(--ink-3); font-size:13px; background:var(--bg)}
-
-  @media (max-width:1240px){ #traj{display:none !important} }
-  @media (max-height:620px){ #docs{display:none} }
+  #traj .prompt{font-size:12px;color:var(--ink-3);margin:0 0 var(--s1)}
+  #traj .out{font-size:13px;line-height:1.45;margin:0}
+  #traj .foot{margin:var(--s2) 0 0;font:400 11px/1.4 var(--mono);color:var(--ink-3)}
+  #hint{position:fixed;left:50%;bottom:var(--s5);transform:translateX(-50%);z-index:3;padding:6px 12px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:99px;font:400 11px/1 var(--mono);color:var(--ink-3);pointer-events:none}
+  #tip{position:fixed;z-index:5;pointer-events:none;max-width:300px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);font-size:12px;line-height:1.4;opacity:0;transform:translateY(2px);transition:opacity .12s ease-out,transform .12s ease-out}
+  #tip.on{opacity:1;transform:none}
+  #tip .y{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--ink-3);font-size:11px}
+  #tip .dim{color:var(--ink-3);margin-top:4px;font-family:var(--mono);font-size:10.5px}
+  #notice{position:fixed;inset:auto 0 0 0;z-index:6;display:none;background:#3a1d16;border-top:1px solid #7a3d2c;color:#f3ddd4;padding:var(--s3) var(--s5);font:400 12px/1.4 var(--mono)}
+  #loading{position:fixed;inset:0;z-index:2;display:grid;place-items:center;color:var(--ink-3);font-size:13px;background:var(--bg)}
+  @media (max-width:1240px){#traj{display:none !important}}
   @media (max-width:1000px){
-    .lrail{width:auto; right:var(--s5)}
-    #head{max-width:none; right:auto}
-    #head h1{font-size:20px}
-    #docs{display:none}
-    .rail{top:auto; bottom:calc(var(--s5) + 156px); width:236px}
-    #metrics{padding:var(--s3)}
-    #legend{display:none}
-    #layerctl{width:auto; right:auto}
+    .lrail{width:auto;right:var(--s5)} #head h1{font-size:20px}
+    #flow,#depth,#layout{display:none}
+    .rail{top:auto;bottom:calc(var(--s5) + 156px);width:236px}
+    #metrics{padding:var(--s3)} #legend{display:none} #hint{display:none}
   }
 </style>
 </head>
@@ -151,175 +137,93 @@
 <canvas id="scene"></canvas>
 
 <div class="lrail">
-<section class="pane" id="head">
-  <h1>Latent Space</h1>
-  <p class="model"><b id="modelName">—</b> hidden states, mean-pooled per sentence, drawn in 3D.</p>
-</section>
+  <section class="pane" id="head">
+    <h1>Latent Space</h1>
+    <p class="model"><span id="modelName">—</span> · 416 sentences · 896 dims → 3D</p>
+  </section>
 
-<section class="pane" id="docs">
-  <h2>Field guide</h2>
-  <p class="lede">Every dot is one real sentence pushed through a real model. What the picture is, how it was built, and where it stops being trustworthy.</p>
+  <section class="pane" id="flow">
+    <h2>How a sentence becomes a dot</h2>
+    <button class="stage active" data-stage="sentence"><span class="n">1</span><span class="viz"><span class="lab">Sentence</span><span class="sub">The dog chased the ball.</span></span></button>
+    <div class="arrow">↓</div>
+    <button class="stage" data-stage="tokens"><span class="n">2</span><span class="viz"><span class="lab">Tokens</span><span class="chips"><span>the</span><span>dog</span><span>chased</span><span>the</span><span>ball</span></span></span></button>
+    <div class="arrow">↓</div>
+    <button class="stage" data-stage="embed"><span class="n">3</span><span class="viz"><span class="lab">Embedding</span><div class="bars"><i style="height:40%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:95%"></i><i style="height:30%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:45%"></i><i style="height:75%"></i></div></span></button>
+    <div class="arrow">↓</div>
+    <button class="stage" data-stage="layers"><span class="n">4</span><span class="viz"><span class="lab">Transformer layers</span><div class="stack"><i></i><i></i><i></i><i></i><i></i><i></i></div></span></button>
+    <div class="arrow">↓</div>
+    <button class="stage" data-stage="project"><span class="n">5</span><span class="viz"><span class="lab">Project</span><div class="funnel">896 numbers → 3 axes</div></span></button>
+    <div class="arrow">↓</div>
+    <button class="stage" data-stage="dot"><span class="n">6</span><span class="viz"><span class="lab">Dot</span><div class="dotsviz"><i style="background:#5f9e63"></i><i style="background:#5f9e63"></i><i style="background:#dd8a3c"></i><i style="background:#5c8fd6"></i><i style="background:#5c8fd6"></i><i style="background:#a273c9"></i></div></span></button>
+    <p id="stageDetail"></p>
+    <p class="limits">limits: 416 sentences · mean-pooled · UMAP fit per layer</p>
+  </section>
 
-  <p class="tier">01 · fundamentals</p>
+  <section class="pane" id="depth">
+    <h2>Depth — where meaning forms</h2>
+    <button class="regime" data-layer="1"><span class="rg">0–2</span><span class="nm">words, not meaning</span><span class="bar"><i data-pu="0"></i></span><span class="pu" data-pu="0">—</span></button>
+    <button class="regime" data-layer="12"><span class="rg">3–21</span><span class="nm">structure builds</span><span class="bar"><i data-pu="1"></i></span><span class="pu" data-pu="1">—</span></button>
+    <button class="regime" data-layer="22"><span class="rg">22–23</span><span class="nm">domains split</span><span class="bar"><i data-pu="2"></i></span><span class="pu" data-pu="2">—</span></button>
+    <button class="regime" data-layer="24"><span class="rg">24</span><span class="nm">output head</span><span class="bar"><i data-pu="3"></i></span><span class="pu" data-pu="3">—</span></button>
+  </section>
 
-  <details class="doc" open>
-    <summary><span class="n">1</span><span class="t">What a hidden state is</span><span class="chev">›</span></summary>
-    <div class="body">
-      <p>The model never sees words. A sentence is split into tokens, and each of the <b id="docLayers">24</b> transformer layers rewrites a vector for every one of them. Averaging the token vectors at the end of a layer leaves a single vector of <b class="k" id="docDim">896</b> numbers — that sentence's <b>mean-pooled hidden state</b> at that depth.</p>
-      <p>One dot is one sentence at one layer. Nothing here is simulated: the geometry is the model's own, flattened to three axes so it fits on a screen.</p>
+  <section class="pane" id="layout">
+    <h2>Two ways to flatten 896 → 3</h2>
+    <div class="layouts">
+      <button class="lcard" data-layout="pca" aria-pressed="false">
+        <svg viewBox="0 0 120 56" aria-hidden="true"><ellipse cx="60" cy="28" rx="48" ry="7" fill="none" stroke="#8c8477"/><circle cx="25" cy="26" r="3" fill="#5f9e63"/><circle cx="42" cy="30" r="3" fill="#dd8a3c"/><circle cx="58" cy="25" r="3" fill="#5c8fd6"/><circle cx="74" cy="30" r="3" fill="#a273c9"/><circle cx="92" cy="26" r="3" fill="#3fb0aa"/><line x1="8" y1="28" x2="112" y2="28" stroke="#39332a"/></svg>
+        <div class="nm">PCA</div><div class="cap">distances real<br>cigar, not clusters</div>
+      </button>
+      <button class="lcard active" data-layout="layout" aria-pressed="true">
+        <svg viewBox="0 0 120 56" aria-hidden="true"><circle cx="28" cy="18" r="3" fill="#5f9e63"/><circle cx="34" cy="24" r="3" fill="#5f9e63"/><circle cx="22" cy="24" r="3" fill="#5f9e63"/><circle cx="88" cy="16" r="3" fill="#5c8fd6"/><circle cx="94" cy="22" r="3" fill="#5c8fd6"/><circle cx="82" cy="22" r="3" fill="#5c8fd6"/><circle cx="28" cy="40" r="3" fill="#dd8a3c"/><circle cx="34" cy="46" r="3" fill="#dd8a3c"/><circle cx="88" cy="40" r="3" fill="#a273c9"/><circle cx="94" cy="46" r="3" fill="#a273c9"/></svg>
+        <div class="nm">UMAP</div><div class="cap">neighbours only<br>islands, not metric</div>
+      </button>
     </div>
-  </details>
+  </section>
 
-  <details class="doc">
-    <summary><span class="n">2</span><span class="t">What the dots and colours mean</span><span class="chev">›</span></summary>
-    <div class="body">
-      <p><b id="docSent">416</b> hand-written sentences across <b id="docTopics">13</b> domains, <b id="docPer">32</b> per domain. Colour is the domain label, applied by the author and never shown to the model — so a domain landing together means the model arranged those sentences similarly on its own.</p>
-      <p>Hover a point to read the sentence and how many of its five nearest neighbours share its domain <b>in the view you are looking at</b>. Click a domain in the legend to isolate it; click again to restore all.</p>
+  <section class="pane" id="traj">
+    <h2>Generation path · final layer, PCA axes</h2>
+    <p class="prompt" id="trajPrompt"></p>
+    <p class="out" id="trajOut"></p>
+    <p class="foot" id="trajFoot"></p>
+  </section>
+
+  <section class="pane" id="layerctl">
+    <div class="ctl-top"><span class="lab">Representation depth</span><span id="layerNum">0 / 0</span></div>
+    <input id="slider" type="range" min="0" max="0" value="0" step="1" aria-label="Layer">
+    <div class="ctl-foot">
+      <div class="seg" role="group" aria-label="Scale">
+        <button id="scUnit" aria-pressed="true">normalised</button>
+        <button id="scRaw" aria-pressed="false">true scale</button>
+      </div>
+      <button class="iconbtn" id="play" aria-label="Play through layers" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2l9 5-9 5z" fill="currentColor"/></svg></button>
     </div>
-  </details>
-
-  <p class="tier">02 · how it is built</p>
-
-  <details class="doc">
-    <summary><span class="n">3</span><span class="t">Depth: reading the layer slider</span><span class="chev">›</span></summary>
-    <div class="body">
-      <p>Layer 0 is the embedding table; layer <b id="docLast">24</b> is the last transformer block — 25 tensors in all. The same sentence is a different point at every depth, and that is the subject of the piece:</p>
-      <dl class="kv">
-        <dt>0–2</dt><dd>Tiny and near-isotropic. Directions are not yet organised by meaning.</dd>
-        <dt>3–21</dt><dd>Variance collapses into a few “rogue” directions — the three PCA axes hold ~94% of it — and topical purity plateaus around 45–60%.</dd>
-        <dt>22–23</dt><dd>Purity jumps to ~92% and, in the neighbourhood layout, thirteen tight islands appear.</dd>
-        <dt>24</dt><dd>The norm explodes to roughly 1000×. That is the signature of the huge activations feeding the output head.</dd>
-      </dl>
-      <p>Arrow keys step one layer; space plays through all of them.</p>
+    <div class="ctl-foot">
+      <div class="seg" role="group" aria-label="Overlays">
+        <button id="tgLabels" aria-pressed="true">labels</button>
+        <button id="tgTraj" aria-pressed="false">generation path</button>
+      </div>
     </div>
-  </details>
-
-  <details class="doc">
-    <summary><span class="n">4</span><span class="t">Two layouts, and what a distance means</span><span class="chev">›</span></summary>
-    <div class="body">
-      <p>Both layouts draw the same activations. They make different promises.</p>
-      <dl class="kv">
-        <dt>PCA</dt><dd>One shared linear basis for every layer, so the slider moves the model inside a fixed frame. Distances and cluster gaps are meaningful. Cost: at layer 23 it shows only 40% separation — the semantic structure is not three-dimensional, and a linear view squashes it into a cigar.</dd>
-        <dt>UMAP</dt><dd>Fitted per layer so semantic neighbours land together: ~90% separation at layer 23. Cost: distances are not metric, gap width is approximate, and two layers cannot be compared position by position.</dd>
-      </dl>
-      <details>
-        <summary>Why these UMAP settings?<span class="chev">›</span></summary>
-        <div class="body">
-          <p>100 neighbours, <span class="k">min_dist=0.6</span>, picked by measuring gap inflation rather than by eye. The first attempt (15, 0.12) drew moats 3.47× wider than the full 896-d space supports; this pair holds inflation near 1.17× while keeping separation near 92%. Fewer sentences per domain inflates the gaps further, which is why the corpus is 32 per domain rather than 8.</p>
-        </div>
-      </details>
-    </div>
-  </details>
-
-  <p class="tier">03 · reading the numbers</p>
-
-  <details class="doc">
-    <summary><span class="n">5</span><span class="t">The four readouts</span><span class="chev">›</span></summary>
-    <div class="body">
-      <dl class="kv">
-        <dt>Separation</dt><dd>Share of each sentence's five nearest neighbours that share its domain, measured inside the view. Compare it with the full-space figure in the same caption. High means the structure survived the projection.</dd>
-        <dt>Spread</dt><dd>Mean squared norm of the centred state, relative to the widest layer. It grows about 1000× from layer 0 to 24.</dd>
-        <dt>Variance</dt><dd>PCA only: how much of the layer's variance the plotted axes capture. Neighbourhood layouts report “not metric” instead, because they do not have axes.</dd>
-        <dt>Gap inflation</dt><dd>How much wider the gaps read here than in the full 896-d space. 1.00× is faithful; 3.00× is a moat the data does not have; below 1.00× means domains are being collapsed onto each other, which is what the linear view does (0.40× at layer 22).</dd>
-      </dl>
-      <p>The bar strip underneath is full-space separation for all 25 layers. Click any bar to jump to that depth.</p>
-    </div>
-  </details>
-
-  <details class="doc">
-    <summary><span class="n">6</span><span class="t">Scale, and the generation path</span><span class="chev">›</span></summary>
-    <div class="body">
-      <p><b>Normalised</b> fits each layer into a fixed cube so every depth is legible. <b>True scale</b> uses the real per-layer norms, so layer 24 dominates — the shapes differ between the two modes, and that difference is itself the measurement.</p>
-      <p><b>Generation path</b> asks the model to write about the ocean, embeds each greedy token step, and draws the trajectory through the final layer's PCA frame. It stays in one neighbourhood instead of wandering. It is only valid on the final layer with PCA axes, which is why the toggle switches both.</p>
-    </div>
-  </details>
-
-  <p class="tier">04 · limits</p>
-
-  <details class="doc">
-    <summary><span class="n">7</span><span class="t">What this cannot tell you</span><span class="chev">›</span></summary>
-    <div class="body">
-      <ul>
-        <li><b id="docSent2">416</b> sentences is a small sample. The layer profiles are indicative, not a benchmark.</li>
-        <li>Mean pooling is one summary of a layer. Token-level geometry — how an individual word moves — is not shown.</li>
-        <li>UMAP layouts are stochastic and fitted independently per layer, so positions only compare within a single layer.</li>
-        <li>Clustering is not comprehension: a domain holding together does not mean the model has a concept of that domain, only that it represents those sentences similarly.</li>
-      </ul>
-    </div>
-  </details>
-</section>
-
-<section class="pane" id="traj">
-  <h2>Generation path · final layer, PCA axes</h2>
-  <p class="prompt" id="trajPrompt"></p>
-  <p class="out" id="trajOut"></p>
-  <p class="foot" id="trajFoot"></p>
-</section>
-
-<section class="pane" id="layerctl">
-  <div class="ctl-top">
-    <span class="lab">Representation depth</span>
-    <span id="layerNum">0 / 0</span>
-  </div>
-  <input id="slider" type="range" min="0" max="0" value="0" step="1" aria-label="Layer">
-  <div class="ctl-foot">
-    <div class="seg" role="group" aria-label="Layout">
-      <button id="lyPCA" aria-pressed="false">linear · PCA</button>
-      <button id="lyKNN" aria-pressed="true">neighbourhood · UMAP</button>
-    </div>
-    <button class="iconbtn" id="play" aria-label="Play through layers" aria-pressed="false">
-      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2l9 5-9 5z" fill="currentColor"/></svg>
-    </button>
-  </div>
-  <div class="ctl-foot">
-    <div class="seg" role="group" aria-label="Scale">
-      <button id="scUnit" aria-pressed="true">normalised</button>
-      <button id="scRaw" aria-pressed="false">true scale</button>
-    </div>
-    <div class="seg" role="group" aria-label="Overlays">
-      <button id="tgLabels" aria-pressed="true">labels</button>
-      <button id="tgTraj" aria-pressed="false">generation path</button>
-    </div>
-  </div>
-</section>
+  </section>
 </div>
 
 <div class="rail">
-<section class="pane" id="metrics">
-  <h2>Layer <span id="mLayer">0</span></h2>
-  <div class="metric">
-    <span>Cluster separation</span><span class="n" id="mSep">—</span>
-    <div class="bar"><i id="bSep"></i></div>
-    <span class="d" id="dSep"></span>
-  </div>
-  <div class="metric">
-    <span>Representation spread</span><span class="n" id="mSpread">—</span>
-    <div class="bar"><i id="bSpread"></i></div>
-    <span class="d">Mean squared norm of the centred state, relative to the widest layer.</span>
-  </div>
-  <div class="metric">
-    <span id="mVarLabel">Variance on the three axes</span><span class="n" id="mVar">—</span>
-    <div class="bar"><i id="bVar"></i></div>
-    <span class="d" id="dVar"></span>
-  </div>
-  <div class="metric">
-    <span>Gap inflation</span><span class="n" id="mGap">—</span>
-    <div class="bar"><i id="bGap"></i></div>
-    <span class="d" id="dGap"></span>
-  </div>
-  <div>
-    <div class="strip-lab"><span>separation by depth</span><b id="stripNote">—</b></div>
-    <div class="strip" id="strip"></div>
-  </div>
-</section>
-
-<section class="pane" id="legend">
-  <h2>Domains <span id="lCount" style="color:var(--ink);font-family:var(--mono)"></span></h2>
-  <div id="legendList"></div>
-  <p class="strip-lab" id="legendFoot" style="margin:var(--s3) 0 0; padding-top:var(--s3); border-top:1px solid var(--line); display:block">Click a domain to isolate it. Click again to restore all.</p>
-</section>
+  <section class="pane" id="metrics">
+    <h2>Layer <span id="mLayer">0</span></h2>
+    <div class="metric"><span>Separation</span><span class="n" id="mSep">—</span><div class="bar"><i id="bSep"></i></div><span class="d" id="dSep"></span></div>
+    <div class="metric"><span>Spread</span><span class="n" id="mSpread">—</span><div class="bar"><i id="bSpread"></i></div><span class="d">mean squared norm, rel. widest layer</span></div>
+    <div class="metric"><span id="mVarLabel">Variance on 3 axes</span><span class="n" id="mVar">—</span><div class="bar"><i id="bVar"></i></div><span class="d" id="dVar"></span></div>
+    <div class="metric"><span>Gap inflation</span><span class="n" id="mGap">—</span><div class="bar"><i id="bGap"></i></div><span class="d" id="dGap"></span></div>
+    <div id="chart"><div class="chart-lab"><span>separation by depth</span><b id="stripNote">—</b></div><div id="chartSvg"></div></div>
+  </section>
+  <section class="pane" id="legend">
+    <h2>Domains <span id="lCount" style="color:var(--ink);font-family:var(--mono)"></span></h2>
+    <div id="legendList"></div>
+    <p class="chart-lab" id="legendFoot" style="margin:var(--s3) 0 0;padding-top:var(--s3);border-top:1px solid var(--line);display:block">Click a domain to isolate it.</p>
+  </section>
 </div>
 
+<div id="hint">drag orbit · scroll zoom · hover dot</div>
 <div id="tip"></div>
 <div id="loading">Extracting hidden states…</div>
 <div id="notice"></div>
@@ -374,7 +278,7 @@
     Object.keys(docNums).forEach(function (id) {
       var el = document.getElementById(id); if (el) el.textContent = String(docNums[id]);
     });
-    buildLegend(); buildStrip(); buildScene();
+    buildLegend(); buildStrip(); buildRegimePurity(); buildScene();
     selectLayer(Math.min(DEFAULT_LAYER, d.nLayers - 1), true);
     window.__app = {
       state: state, layerCount: d.nLayers, setLayer: selectLayer,
@@ -401,20 +305,39 @@
     document.getElementById('lCount').textContent = d.topics.length;
     buildLegend.counts = counts;
   }
+  var chartPts = [];
   function buildStrip() {
-    var d = state.data, strip = document.getElementById('strip');
+    var d = state.data, W = 280, H = 64, pad = 4;
+    function X(i) { return pad + i * (W - 2 * pad) / (d.nLayers - 1); }
+    function Y(v) { return H - 6 - v * (H - 14); }
+    function line(arr, color, dash) {
+      return '<polyline fill="none" stroke="' + color + '" stroke-width="1.5"' +
+        (dash ? ' stroke-dasharray="4 3"' : '') + ' points="' +
+        arr.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + '"/>';
+    }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-label="Separation by layer">';
+    svg += line(d.purityPca, '#8c8477', true) + line(d.purityLayout, '#ece6dc');
+    chartPts = [];
     d.purityFull.forEach(function (p, i) {
-      var b = document.createElement('button');
-      b.style.height = (14 + p * 86) + '%';
-      b.dataset.layer = i;
-      b.title = 'layer ' + i + ' · separation ' + (p * 100).toFixed(1) + '%';
-      b.setAttribute('aria-label', b.title);
-      b.addEventListener('click', function () { setPlaying(false); selectLayer(i); });
-      strip.appendChild(b);
+      chartPts.push([X(i), Y(p), i]);
+      svg += '<circle class="pt" data-layer="' + i + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(p).toFixed(1) +
+        '" r="3" fill="#dda45f" stroke="#171410" stroke-width="1"><title>layer ' + i + ' · full space ' + (p * 100).toFixed(0) + '%</title></circle>';
+    });
+    svg += '</svg>';
+    document.getElementById('chartSvg').innerHTML = svg;
+    Array.prototype.forEach.call(document.querySelectorAll('#chartSvg .pt'), function (el) {
+      el.addEventListener('click', function () { setPlaying(false); selectLayer(parseInt(el.dataset.layer, 10)); });
     });
     var mn = Math.min.apply(null, d.purityFull), mx = Math.max.apply(null, d.purityFull);
-    document.getElementById('stripNote').textContent =
-      'full space ' + (mn * 100).toFixed(0) + '–' + (mx * 100).toFixed(0) + '%';
+    document.getElementById('stripNote').textContent = 'full ' + (mn * 100).toFixed(0) + '–' + (mx * 100).toFixed(0) + '%';
+  }
+  function buildRegimePurity() {
+    var d = state.data, picks = [1, 12, 22, 24];
+    document.querySelectorAll('[data-pu]').forEach(function (el) {
+      var v = d.purityFull[picks[parseInt(el.dataset.pu, 10)]];
+      if (el.tagName === 'I') el.style.transform = 'scaleX(' + v + ')';
+      else el.textContent = (v * 100).toFixed(0) + '%';
+    });
   }
   function viewSep(l) {
     var d = state.data;
@@ -427,7 +350,7 @@
       items[i].setAttribute('aria-pressed', items[i].dataset.topic === t ? 'true' : 'false');
     }
     document.getElementById('legendFoot').textContent = t
-      ? 'Showing ' + t + ' only — click the domain again to restore all ' + state.data.topics.length + '.'
+      ? 'Showing ' + t + ' only — click again to restore all.'
       : 'Click a domain to isolate it. Click again to restore all.';
     refreshColors();
   }
@@ -441,32 +364,28 @@
     var sep = viewSep(l), sp = d.spread[l], vr = d.varRatio[l], full = d.purityFull[l];
     document.getElementById('mSep').textContent = (sep * 100).toFixed(1) + '%';
     document.getElementById('bSep').style.transform = 'scaleX(' + sep + ')';
-    document.getElementById('dSep').innerHTML = 'Share of each sentence\'s 5 nearest neighbours in this view that share its domain. In the full ' +
-      d.hiddenSize + '-d space the same measure is <b>' + (full * 100).toFixed(0) + '%</b>.';
+    document.getElementById('dSep').innerHTML = '5-nearest neighbours sharing domain · full ' + d.hiddenSize + '-d: <b>' + (full * 100).toFixed(0) + '%</b>';
     document.getElementById('mSpread').textContent = (sp * 100).toFixed(1) + '%';
     document.getElementById('bSpread').style.transform = 'scaleX(' + sp + ')';
     if (state.layout === 'pca') {
       document.getElementById('mVarLabel').textContent = 'Variance on the three axes';
       document.getElementById('mVar').textContent = (vr * 100).toFixed(1) + '%';
       document.getElementById('bVar').style.transform = 'scaleX(' + vr + ')';
-      document.getElementById('dVar').textContent = 'Share of this layer\'s variance captured by the plotted principal axes.';
+      document.getElementById('dVar').textContent = 'share of this layer variance on plotted axes';
     } else {
       document.getElementById('mVarLabel').textContent = 'Distances';
       document.getElementById('mVar').textContent = 'not metric';
       document.getElementById('bVar').style.transform = 'scaleX(0)';
-      document.getElementById('dVar').textContent = 'The neighbourhood layout preserves who is near whom, not how far. Each layer is laid out independently.';
+      document.getElementById('dVar').textContent = 'neighbours only · fit per layer';
     }
     var gf = d.spacing.full[l], gv = d.spacing[state.layout === 'pca' ? 'pca' : 'layout'][l];
     var infl = gv / gf;
     document.getElementById('mGap').textContent = infl.toFixed(2) + '×';
     document.getElementById('bGap').style.transform = 'scaleX(' + Math.min(1, infl / 3) + ')';
-    document.getElementById('dGap').innerHTML =
-      'Empty space this view invents. In the full ' + d.hiddenSize + '-d space it is <b>' + gf.toFixed(2) + '×</b>. ' +
-      '1.00× would be faithful spacing.';
-    var bars = document.querySelectorAll('.strip button');
-    for (var i = 0; i < bars.length; i++) bars[i].setAttribute('aria-current', i === l ? 'true' : 'false');
+    document.getElementById('dGap').innerHTML = 'gap width here vs full ' + d.hiddenSize + '-d: <b>' + gf.toFixed(2) + '×</b> · 1.00× = faithful';
     if (axisGroup) axisGroup.visible = state.layout === 'pca';
     startMorph(l, instant);
+    updateFlow();
   }
   function startMorph(l, instant) {
     var next = coordsFor(l), d = state.data;
@@ -811,8 +730,10 @@
   function setLayout(m) {
     if (state.layout === m) return;
     state.layout = m;
-    document.getElementById('lyPCA').setAttribute('aria-pressed', m === 'pca' ? 'true' : 'false');
-    document.getElementById('lyKNN').setAttribute('aria-pressed', m === 'layout' ? 'true' : 'false');
+    document.querySelectorAll('.lcard').forEach(function (c) {
+      c.classList.toggle('active', c.dataset.layout === m);
+      c.setAttribute('aria-pressed', c.dataset.layout === m ? 'true' : 'false');
+    });
     selectLayer(state.layer, true);
   }
   function setMode(m) {
@@ -822,10 +743,43 @@
     selectLayer(state.layer, true);
   }
 
+
+  var STAGES = {
+    sentence: '<b>Sentence.</b> Raw text. The model never sees it whole.',
+    tokens: '<b>Tokens.</b> Split into chunks, often sub-words.',
+    embed: '<b>Embedding.</b> Each token becomes a vector: <b>896 numbers</b>.',
+    layers: '<b>24 layers.</b> Each rewrites every token vector, adding context.',
+    project: '<b>Project.</b> 896 dims flattened to <b>3 axes</b> so it fits on screen.',
+    dot: '<b>Dot.</b> One sentence, one layer. Colour = its domain. Near = similar.'
+  };
+  function setStage(k) {
+    document.querySelectorAll('.stage').forEach(function (s) { s.classList.toggle('active', s.dataset.stage === k); });
+    document.getElementById('stageDetail').innerHTML = STAGES[k] || '';
+  }
+  document.querySelectorAll('.stage').forEach(function (s) {
+    s.addEventListener('click', function () { setStage(s.dataset.stage); });
+  });
+  setStage('dot');
+  document.querySelectorAll('.regime').forEach(function (r) {
+    r.addEventListener('click', function () { setPlaying(false); selectLayer(parseInt(r.dataset.layer, 10)); });
+  });
+  document.querySelectorAll('.lcard').forEach(function (c) {
+    c.addEventListener('click', function () { setLayout(c.dataset.layout); });
+  });
+  function updateFlow() {
+    var d = state.data, L = state.layer;
+    document.querySelectorAll('.regime').forEach(function (r) {
+      r.classList.toggle('active', parseInt(r.dataset.layer, 10) === L ||
+        (parseInt(r.dataset.layer, 10) === 1 && L <= 2) ||
+        (parseInt(r.dataset.layer, 10) === 12 && L >= 3 && L <= 21) ||
+        (parseInt(r.dataset.layer, 10) === 22 && L >= 22 && L <= 23));
+    });
+    document.querySelectorAll('#chartSvg .pt').forEach(function (pt) {
+      pt.setAttribute('r', parseInt(pt.dataset.layer, 10) === L ? '4.5' : '3');
+    });
+  }
   document.getElementById('slider').addEventListener('input', function (e) { setPlaying(false); selectLayer(parseInt(e.target.value, 10)); });
   document.getElementById('play').addEventListener('click', function () { setPlaying(!state.playing); });
-  document.getElementById('lyPCA').addEventListener('click', function () { setLayout('pca'); });
-  document.getElementById('lyKNN').addEventListener('click', function () { setLayout('layout'); });
   document.getElementById('scUnit').addEventListener('click', function () { setMode('unit'); });
   document.getElementById('scRaw').addEventListener('click', function () { setMode('raw'); });
   document.getElementById('tgLabels').addEventListener('click', function () {
